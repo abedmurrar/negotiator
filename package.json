@@ -1,7 +1,7 @@
 {
   "name": "negotiator",
   "description": "HTTP content negotiation",
-  "version": "1.1.0",
+  "version": "1.1.1-fork.0",
   "contributors": [
     "Douglas Christopher Wilson <doug@somethingdoug.com>",
     "Federico Romero <federico.romero@outboxlabs.com>",
@@ -16,34 +16,42 @@
     "accept-encoding",
     "accept-charset"
   ],
-  "repository": "jshttp/negotiator",
+  "repository": "abedmurrar/negotiator",
   "funding": {
     "type": "opencollective",
     "url": "https://opencollective.com/express"
   },
+  "type": "commonjs",
+  "main": "index.js",
+  "types": "index.d.ts",
   "dependencies": {
     "content-type": "^2.1.0"
   },
   "devDependencies": {
-    "eslint": "7.32.0",
-    "eslint-plugin-markdown": "2.2.1",
-    "mocha": "^11.7.0",
-    "nyc": "^17.1.0",
-    "vitest": "3.2.4"
+    "@biomejs/biome": "2.6.7",
+    "@types/node": "^22.20.5",
+    "fast-check": "^4.10.2",
+    "negotiator-1.1.0": "npm:negotiator@1.1.0",
+    "tinybench": "^5.1.0",
+    "typescript": "^7.0.2"
   },
   "files": [
+    "LICENSE",
+    "HISTORY.md",
+    "README.md",
     "lib/",
-    "index.js"
+    "index.js",
+    "index.d.ts"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">= 22"
   },
   "scripts": {
-    "bench": "vitest bench",
-    "lint": "eslint .",
-    "test": "mocha --reporter spec --check-leaks test/",
-    "test:debug": "mocha --reporter spec --check-leaks --inspect --inspect-brk test/",
-    "test-ci": "nyc --reporter=lcovonly --reporter=text npm test",
-    "test-cov": "nyc --reporter=html --reporter=text npm test"
+    "bench": "npm run build && node benchmark/index.js",
+    "build": "tsc -p tsconfig.json",
+    "lint": "biome ci .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
+    "test": "npm run build && node --test test/charset.js test/encoding.js test/language.js test/mediaType.js test/property.js",
+    "test-ci": "npm run build && node --test --experimental-test-coverage --test-coverage-include=index.js --test-coverage-include=\"lib/*.js\" --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/charset.js test/encoding.js test/language.js test/mediaType.js test/property.js"
   }
 }

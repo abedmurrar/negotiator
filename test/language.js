@@ -1,6 +1,10 @@
+'use strict'
 
-var assert = require('assert')
-var Negotiator = require('..')
+// negotiator 1.1.0's test/language.js, on node:test (see support/mocha.js).
+
+const assert = require('node:assert')
+const { describe, before, it } = require('./support/mocha')
+const Negotiator = require('..')
 
 describe('negotiator.language()', function () {
   whenAcceptLanguage(undefined, function () {
@@ -333,8 +337,19 @@ describe('negotiator.languages(array)', function () {
 
   whenAcceptLanguage('*;q=0.8, en, es', function () {
     it('should return preferred languages', function () {
-      assert.deepEqual(this.negotiator.languages(['fr', 'de', 'en', 'it', 'es', 'pt', 'no', 'se', 'fi', 'ro', 'nl']),
-        ['en', 'es', 'fr', 'de', 'it', 'pt', 'no', 'se', 'fi', 'ro', 'nl'])
+      assert.deepEqual(this.negotiator.languages(['fr', 'de', 'en', 'it', 'es', 'pt', 'no', 'se', 'fi', 'ro', 'nl']), [
+        'en',
+        'es',
+        'fr',
+        'de',
+        'it',
+        'pt',
+        'no',
+        'se',
+        'fi',
+        'ro',
+        'nl'
+      ])
     })
   })
 
@@ -402,14 +417,25 @@ describe('negotiator.languages(array)', function () {
 
   whenAcceptLanguage('nl;q=0.5, fr, de, en, it, es, pt, no, se, fi, ro', function () {
     it('should return preferred languages', function () {
-      assert.deepEqual(this.negotiator.languages(['fr', 'de', 'en', 'it', 'es', 'pt', 'no', 'se', 'fi', 'ro', 'nl']),
-        ['fr', 'de', 'en', 'it', 'es', 'pt', 'no', 'se', 'fi', 'ro', 'nl'])
+      assert.deepEqual(this.negotiator.languages(['fr', 'de', 'en', 'it', 'es', 'pt', 'no', 'se', 'fi', 'ro', 'nl']), [
+        'fr',
+        'de',
+        'en',
+        'it',
+        'es',
+        'pt',
+        'no',
+        'se',
+        'fi',
+        'ro',
+        'nl'
+      ])
     })
   })
 })
 
 function createRequest(headers) {
-  var request = {
+  const request = {
     headers: {}
   }
 
@@ -423,13 +449,11 @@ function createRequest(headers) {
 }
 
 function whenAcceptLanguage(acceptLanguage, func) {
-  var description = !acceptLanguage
-    ? 'when no Accept-Language'
-    : 'when Accept-Language: ' + acceptLanguage
+  const description = !acceptLanguage ? 'when no Accept-Language' : 'when Accept-Language: ' + acceptLanguage
 
   describe(description, function () {
     before(function () {
-      this.negotiator = new Negotiator(createRequest({'Accept-Language': acceptLanguage}))
+      this.negotiator = new Negotiator(createRequest({ 'Accept-Language': acceptLanguage }))
     })
 
     func()
