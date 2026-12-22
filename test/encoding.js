@@ -1,6 +1,10 @@
+'use strict'
 
-var assert = require('assert')
-var Negotiator = require('..')
+// negotiator 1.1.0's test/encoding.js, on node:test (see support/mocha.js).
+
+const assert = require('node:assert')
+const { describe, before, it } = require('./support/mocha')
+const Negotiator = require('..')
 
 describe('negotiator.encoding()', function () {
   whenAcceptEncoding(undefined, function () {
@@ -454,7 +458,7 @@ describe('negotiator.encodings(array)', function () {
 })
 
 function createRequest(headers) {
-  var request = {
+  const request = {
     headers: {}
   }
 
@@ -468,13 +472,11 @@ function createRequest(headers) {
 }
 
 function whenAcceptEncoding(acceptEncoding, func) {
-  var description = !acceptEncoding
-    ? 'when no Accept-Encoding'
-    : 'when Accept-Encoding: ' + acceptEncoding
+  const description = !acceptEncoding ? 'when no Accept-Encoding' : 'when Accept-Encoding: ' + acceptEncoding
 
   describe(description, function () {
     before(function () {
-      this.negotiator = new Negotiator(createRequest({'Accept-Encoding': acceptEncoding}))
+      this.negotiator = new Negotiator(createRequest({ 'Accept-Encoding': acceptEncoding }))
     })
 
     func()
