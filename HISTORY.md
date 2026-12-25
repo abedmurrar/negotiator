@@ -20,6 +20,9 @@
   * Requires Node.js 22 or newer
   * Tests: 1.1.0's mocha suite on `node:test`, plus a property test against
     negotiator 1.1.0
+  * The property test also ranks language tags matched by prefix either
+    way round, across language families, at equal quality: swapping two
+    of the match ranks passed it before
   * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage, lint,
     types, and a tinybench benchmark against 1.1.0 (upstream's vitest
     benchmarks' cases)
