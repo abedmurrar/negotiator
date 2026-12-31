@@ -27,6 +27,8 @@
 const { describe, it } = require('node:test')
 const assert = require('node:assert')
 const { execFileSync } = require('node:child_process')
+const v8 = require('node:v8')
+const vm = require('node:vm')
 const fc = require('fast-check')
 const fork = require('..')
 const reference = require('negotiator-1.1.0')
@@ -524,6 +526,41 @@ describe('module', () => {
       const plain = m[9].toLowerCase() + m.slice(10)
       assert.strictEqual(fork.prototype[m], fork.prototype[plain])
     }
+  })
+
+  // A client can send another 15 KB header with each request, and the parsed form
+  // of one takes up to 700 KB
+  it("gives 1.1.0's answers for headers of any length, and keeps no long ones", () => {
+    v8.setFlagsFromString('--expose-gc')
+    const gc = vm.runInNewContext('gc')
+    const used = () => {
+      gc()
+      return process.memoryUsage().heapUsed / 1024 / 1024
+    }
+    const before = used()
+    for (const [header, method, item] of [
+      ['accept', 'mediaTypes', 'a/b'],
+      ['accept-charset', 'charsets', 'a'],
+      ['accept-encoding', 'encodings', 'a'],
+      ['accept-language', 'languages', 'a']
+    ]) {
+      for (let i = 0; i < 99; i++) {
+        const length = i < 4 ? 1023 + i : 15000
+        const last = `,${item}${i};q=0.5`
+        const value =
+          (item + ',')
+            .repeat(15000)
+            .slice(0, length - last.length)
+            .replace(/[,/]$/, 'a') + last
+        const request = { headers: { [header]: value } }
+        // twice: the second is remembered, or not
+        const answers = [0, 1].map(() => new fork(request)[method]([item + i, 'x']))
+        assert.deepStrictEqual(answers[1], answers[0])
+        if (i < 8) assert.deepStrictEqual(answers[0], new reference(request)[method]([item + i, 'x']), header)
+      }
+    }
+    const kept = used() - before
+    assert.ok(kept < 10, `${kept.toFixed(1)} MB kept`)
   })
 
   it('has 1.1.0 lib/ exports', () => {

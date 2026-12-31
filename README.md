@@ -22,9 +22,9 @@ built:
   * strict TypeScript in `src/`, compiled to CommonJS (never ESM-only), with
     a hand-written `index.d.ts` in the shape of `@types/negotiator` 0.6
   * it remembers each parsed `Accept`, `Accept-Charset`, `Accept-Encoding`
-    and `Accept-Language` header, at most 100 of each, so a header that
-    comes again is not parsed again (a client sends the same one with every
-    request). Only the parsed header is kept, never an answer: the provided
+    and `Accept-Language` header of up to 1,024 characters, at most 100 of
+    each, so a header that comes again is not parsed again (a client sends the
+    same one with every request). Only the parsed header is kept, never an answer: the provided
     values are matched against it on every call
   * Node.js 22 or newer
   * tests on `node:test`, with 100% coverage, and a benchmark against 1.1.0

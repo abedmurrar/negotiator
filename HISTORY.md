@@ -14,7 +14,9 @@
   * Each parsed `Accept`, `Accept-Charset`, `Accept-Encoding` and
     `Accept-Language` header is remembered, at most 100 of each kind, and a
     full map is replaced with a new one. Only the parsed list is kept (frozen),
-    never an answer; a header that isn't a string is parsed every time
+    never an answer; a header that isn't a string is parsed every time, and
+    so is one of more than 1,024 characters: the parsed form of a 15 KB header
+    can take 700 KB, so clients could keep up to 194 MB in use
   * `var` is `const` and `let`; `==` and `!=` in the media type `specify`
     are `===` and `!==` (every operand is a string or `undefined`)
   * Requires Node.js 22 or newer
